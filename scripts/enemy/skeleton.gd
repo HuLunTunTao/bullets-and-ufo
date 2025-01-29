@@ -11,10 +11,14 @@ var fire_cyc : float = 2
 
 var direction : float = 1 #方向
 
+var final_y #最终停留在的位置
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	direction= -1 if randi() % 2 == 0  else 1 #初始方向
 	fire_timer.wait_time=fire_cyc
+	
+	final_y=randf_range(-80,-144)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -26,10 +30,8 @@ func _physics_process(delta: float) -> void:
 	position.x+=direction*skeleton_speed*delta
 	if position.x<-250 or position.x>250 :
 		direction*=-1
-	
-		
-	
-
+	if position.y<final_y:
+		position.y+=skeleton_speed*delta
 
 func _on_area_entered(area: Area2D) -> void:
 	if not is_dead and area.is_in_group("player_bullet"): #如果碰到了玩家的子弹

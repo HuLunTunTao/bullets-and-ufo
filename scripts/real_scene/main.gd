@@ -98,7 +98,7 @@ func _on_ufo_generate_timer_timeout() -> void:
 #生成skeleton
 func _on_skeleton_generate_timer_timeout() -> void:
 	var skeleton_node = skeleton_scene.instantiate()
-	skeleton_node.position=Vector2(randf_range(-230,230),randf_range(-80,-144))
+	skeleton_node.position=Vector2(randf_range(-230,230),randf_range(-203,-220))
 	get_tree().current_scene.add_child(skeleton_node)
 
 
