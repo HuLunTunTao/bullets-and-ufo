@@ -2,5 +2,8 @@
 .godot/
 /android/
 build/
+dist/
+.ci-addons/
+docs/media/*.import
 test/
 data/
