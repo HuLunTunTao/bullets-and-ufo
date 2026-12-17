@@ -1,0 +1,113 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/master' && startsWith(github.event.head_commit.message, 'Release v'))
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Choose version
+        id: ver
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="$GITHUB_REF_NAME"
+            publish=true
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$HEAD_MESSAGE" == Release\ v* ]]; then
+            tag="${HEAD_MESSAGE#Release }"
+            tag="${tag%%$'\n'*}"
+            publish=true
+          else
+            tag="${GITHUB_REF_NAME}"
+            publish=false
+          fi
+          if [[ "$publish" == true && ! "$tag" =~ ^v[0-9A-Za-z._+-]+$ ]]; then
+            echo "Refusing version: $tag"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Publishing=$publish version=$tag"
+
+      - name: Cache Godot 4.3 export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.3.stable
+          key: godot-4.3-stable-export-templates
+
+      - name: Install Godot 4.3
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot-bin
+          install -m 755 /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64 "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          if [[ ! -f "$HOME/.local/share/godot/export_templates/4.3.stable/linux_release.x86_64" ]]; then
+            mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+            curl -fsSL --retry 3 -o /tmp/templates.tpz \
+              "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
+            unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+            cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          fi
+          godot --version
+
+      - name: Export Windows, Linux, and macOS
+        run: bash scripts/ci/export_release.sh dist "${{ steps.ver.outputs.tag }}"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bullets-and-ufo-${{ steps.ver.outputs.tag }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: steps.ver.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          notes="docs/release-notes/${TAG}.md"
+          if [[ ! -f "$notes" ]]; then
+            notes=/tmp/release-notes.md
+            cat >"$notes" <<EOF
+          子弹与飞碟 ${TAG}
+
+          - \`bullets-and-ufo-${TAG}-windows-x86_64.zip\`
+          - \`bullets-and-ufo-${TAG}-linux-x86_64.tar.gz\`
+          - \`bullets-and-ufo-${TAG}-macos-universal.zip\`
+
+          压缩包文件名、解压目录和包内的 VERSION.txt 都是 ${TAG}。
+          EOF
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --draft=false --latest --title "子弹与飞碟 ${TAG}" --notes-file "$notes"
+          else
+            gh release create "$TAG" dist/* \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "子弹与飞碟 ${TAG}" \
+              --notes-file "$notes"
+          fi
