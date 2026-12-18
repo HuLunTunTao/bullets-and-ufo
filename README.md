@@ -1,70 +1,51 @@
 # 子弹与飞碟 3 · 黑洞
 
-Godot 4.3 重制的纵向弹幕小游戏。飞机只能左右移动，朝上方的飞碟和骷髅射击，活得越久，敌人来得越快。
+一款用 Godot 4.3 重制的纵向射击小游戏。驾驶飞机左右移动，击落飞碟和骷髅，看看能撑多久。
 
-![开始界面](docs/media/start.png)
+![游戏开始界面](docs/media/start.png)
+
+## 下载和运行
+
+在 [Releases](https://github.com/HuLunTunTao/bullets-and-ufo/releases) 下载对应系统的压缩包并解压：
+
+- Windows：运行 `bullets-and-ufo.exe`，不要把它和旁边的 `.pck` 文件分开。
+- Linux：运行 `./bullets-and-ufo.x86_64`。
+- macOS：打开 `bullet_and_ufo.app`。应用没有 Apple 开发者证书，如果首次打开时被拦截，可以在「系统设置 → 隐私与安全性」中选择仍要打开，或按住 Control 点按应用并选择「打开」。
 
 ## 怎么玩
 
-主菜单点「开始玩」，然后选一架飞机。
+在主菜单点击「开始玩」，选好飞机就能出发。
 
-| 按键 | 作用 |
+| 按键 | 操作 |
 | --- | --- |
-| A / ← | 向左 |
-| D / → | 向右 |
+| A / ← | 向左移动 |
+| D / → | 向右移动 |
 | 空格 | 射击 |
 
-| 飞机 | 武器 |
-| --- | --- |
-| 普通飞机 | 单发子弹，射速快 |
-| 黄金飞机 | 一次打出三发 |
-| 蓝色飞机 | 一道激光，打完需要充能 |
+飞碟值 1 分，骷髅值 3 分。被击中后可以留下名字，成绩保存在本机。
 
-飞碟每架 1 分，骷髅 3 分。被打中后可以留下名字，成绩记在本机。
+![选择飞机](docs/media/planes.png)
 
-![选飞机](docs/media/planes.png)
+三架飞机的武器各不相同：普通飞机射速快，黄金飞机一次发射三颗子弹，蓝色飞机使用需要充能的激光。
 
-![普通飞机](docs/media/combat.png)
+![普通飞机战斗画面](docs/media/combat.png)
 
 ![黄金飞机的三连发](docs/media/vip.png)
 
 ![蓝色飞机的激光](docs/media/laser.png)
 
-![一局普通飞机](docs/media/gameplay.gif)
-
-## 下载
-
-推送 `v*` 标签后，GitHub Actions 会用 Godot 4.3 导出三个系统的可运行包，并发布到 [Releases](https://github.com/HuLunTunTao/bullets-and-ufo/releases)。在 `master` 上提交一条以 `Release vX.Y.Z` 开头的说明，效果相同。
-
-| 系统 | 文件 | 打开方式 |
-| --- | --- | --- |
-| Windows x86_64 | `bullets-and-ufo-v0.1.0-windows-x86_64.zip` | 解压后运行 `bullets-and-ufo.exe`。`.exe` 和 `.pck` 必须在同一目录 |
-| Linux x86_64 | `bullets-and-ufo-v0.1.0-linux-x86_64.tar.gz` | `tar -xzf bullets-and-ufo-v0.1.0-linux-x86_64.tar.gz`，然后 `./bullets-and-ufo.x86_64` |
-| macOS（Intel 和 Apple 芯片） | `bullets-and-ufo-v0.1.0-macos-universal.zip` | 解压后打开 `bullet_and_ufo.app` |
-
-文件名和包内的 `VERSION.txt` 都是这次的标签，例如 `v0.1.0`。解压后的目录名是 `bullets-and-ufo-v0.1.0`。
-
-macOS 包没有 Apple 开发者证书。第一次打开如果被拦住，到「系统设置 → 隐私与安全性」里选择仍要打开，或按住 Control 点应用再选「打开」。
-
-发一个版本：
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-只导出、不发 Release：在 Actions 里打开 “Release”，选 “Run workflow”。
+![游戏画面](docs/media/gameplay.gif)
 
 ## 从源码运行
 
-安装 [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/)，用它打开本目录的 `project.godot`，按 F5。
+安装 [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/)，打开本目录下的 `project.godot`，按 F5 运行。
 
-三个平台的导出预设已经写在 `export_presets.cfg` 里。命令行导出和 CI 用的是同一份脚本，需要先装好 4.3 的导出模板：
+项目附带 Windows、Linux 和 macOS 的导出预设。安装 Godot 4.3 导出模板后，可以用下面的命令打包：
 
 ```bash
-bash scripts/ci/export_release.sh dist v0.1.0
+bash scripts/ci/export_release.sh dist v1.0.0
 ```
 
-产物在 `dist/`。
+打包结果保存在 `dist/`。推送 `v*` 标签也会触发 GitHub Actions 打包并创建 Release；在 Actions 中手动运行则只打包，不发布。
 
-参与改代码可以先看 [开发文档.md](开发文档.md)。还没做的飞机和模式在 [todo.md](todo.md)。
+想改代码可以看看 [开发文档](开发文档.md)，待完成的内容记在 [todo.md](todo.md)。
