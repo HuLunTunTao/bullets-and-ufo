@@ -12,7 +12,7 @@ config_version=5
 
 config/name="bullet_and_ufo"
 run/main_scene="res://scene/real_scene/strat_page.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://resource/img/plane/plane.png"
 
 [autoload]
@@ -23,7 +23,7 @@ SceneManager="*res://scripts/auto_import/scene_manager.gd"
 [editor]
 
 version_control/plugin_name="GitPlugin"
-version_control/autoload_on_startup=true
+version_control/autoload_on_startup=false
 
 [global_group]
 

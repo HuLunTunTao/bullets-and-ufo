@@ -1,6 +1,6 @@
 # 子弹与飞碟 3 · 黑洞
 
-一款用 Godot 4.3 重制的纵向射击小游戏。驾驶飞机左右移动，击落飞碟和骷髅，看看能撑多久。
+一款用 Godot 4 重制的纵向射击小游戏。驾驶飞机左右移动，击落飞碟和骷髅，看看能撑多久。
 
 ![游戏开始界面](docs/media/start.png)
 
@@ -38,9 +38,9 @@
 
 ## 从源码运行
 
-安装 [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/)，打开本目录下的 `project.godot`，按 F5 运行。
+安装 [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/)，打开本目录下的 `project.godot`，按 F5 运行。
 
-项目附带 Windows、Linux 和 macOS 的导出预设。安装 Godot 4.3 导出模板后，可以用下面的命令打包：
+项目附带 Windows、Linux 和 macOS 的导出预设。安装 Godot 4.8 导出模板后，可以用下面的命令打包：
 
 ```bash
 bash scripts/ci/export_release.sh dist v1.0.1

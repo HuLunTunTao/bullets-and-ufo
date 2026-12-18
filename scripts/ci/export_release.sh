@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Export Windows, Linux, and macOS release builds with Godot 4.3.
+# Export Windows, Linux, and macOS release builds with Godot 4.8.
 # This is the same script GitHub Actions runs. It does not publish a release.
 set -euo pipefail
 
