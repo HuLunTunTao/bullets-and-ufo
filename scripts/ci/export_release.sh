@@ -73,7 +73,11 @@ pack_dir() {
   else
     tar -C "$ROOT/build/stage" -czf "$archive" "$PKG_NAME"
   fi
-  unzip -l "$archive" 2>/dev/null | grep -q "$PKG_NAME/VERSION.txt" || tar -tzf "$archive" | grep -q "$PKG_NAME/VERSION.txt"
+  if [[ "$archive_kind" == "zip" ]]; then
+    unzip -l "$archive" | grep -F "$PKG_NAME/VERSION.txt" >/dev/null
+  else
+    tar -tzf "$archive" | grep -F "$PKG_NAME/VERSION.txt" >/dev/null
+  fi
 }
 
 echo "Exporting Windows"
@@ -100,4 +104,4 @@ test -s "$LIN_TAR"
 test -s "$MAC_ZIP"
 file "$ROOT/build/windows/bullets-and-ufo.exe" | grep -q "PE32+"
 file "$ROOT/build/linux/bullets-and-ufo.x86_64" | grep -q "ELF"
-unzip -l "$MAC_ZIP" | grep -q "Contents/MacOS"
+unzip -l "$MAC_ZIP" | grep -F "Contents/MacOS" >/dev/null

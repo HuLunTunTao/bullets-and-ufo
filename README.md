@@ -43,7 +43,7 @@
 项目附带 Windows、Linux 和 macOS 的导出预设。安装 Godot 4.3 导出模板后，可以用下面的命令打包：
 
 ```bash
-bash scripts/ci/export_release.sh dist v1.0.0
+bash scripts/ci/export_release.sh dist v1.0.1
 ```
 
 打包结果保存在 `dist/`。推送 `v*` 标签也会触发 GitHub Actions 打包并创建 Release；在 Actions 中手动运行则只打包，不发布。
